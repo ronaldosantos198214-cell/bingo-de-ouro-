@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorte de Ouro</title>
+<style>
+@import url('https://cdn.jsdelivr.net/npm/fontsource-poppins@4.0.0/index.css');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #1a0a2e 0%, #0d0015 50%, #1a0a2e 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  color: #fff;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 500px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 900;
+  text-align: center;
+  margin: 20px 0 10px;
+  background: linear-gradient(to right, #ffd700, #ffaa00, #ffd700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+  letter-spacing: 2px;
+}
+
+.title-sub {
+  font-size: 0.8rem;
+  color: #ffd700;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  opacity: 0.7;
+}
+
+.globe-wrapper {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  margin: 10px 0;
+}
+
+.globe {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,215,0,0.15), rgba(255,215,0,0.02) 70%);
+  border: 3px solid rgba(255, 215, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(255, 215, 0, 0.15), inset 0 0 40px rgba(255, 215, 0, 0.05);
+  transition: box-shadow 0.5s;
+}
+
+.globe.spinning {
+  animation: globeSpin 0.6s ease-in-out;
+}
+
+@keyframes globeSpin {
+  0% { transform: rotateY(0deg); }
+  50% { transform: rotateY(360deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+.globe-ball {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #ffd700, #b8860b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #1a0a2e;
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+  transition: all 0.5s;
+}
+
+.ball-path-1 { animation: floatPath1 4s ease-in-out infinite; }
+.ball-path-2 { animation: floatPath2 3.5s ease-in-out infinite; }
+.ball-path-3 { animation: floatPath3 5s ease-in-out infinite; }
+.ball-path-4 { animation: floatPath4 4.2s ease-in-out infinite; }
+.ball-path-5 { animation: floatPath5 3.8s ease-in-out infinite; }
+
+@keyframes floatPath1 {
+  0%, 100% { top: 30px; left: 60px; }
+  25% { top: 80px; left: 120px; }
+  50% { top: 140px; left: 50px; }
+  75% { top: 60px; left: 100px; }
+}
+@keyframes floatPath2 {
+  0%, 100% { top: 100px; left: 100px; }
+  25% { top: 40px; left: 140px; }
+  50% { top: 120px; left: 80px; }
+  75% { top: 160px; left: 130px; }
+}
+@keyframes floatPath3 {
+  0%, 100% { top: 150px; left: 70px; }
+  25% { top: 90px; left: 160px; }
+  50% { top: 50px; left: 100px; }
+  75% { top: 130px; left: 60px; }
+}
+@keyframes floatPath4 {
+  0%, 100% { top: 60px; left: 130px; }
+  25% { top: 130px; left: 70px; }
+  50% { top: 170px; left: 140px; }
+  75% { top: 90px; left: 50px; }
+}
+@keyframes floatPath5 {
+  0%, 100% { top: 120px; left: 140px; }
+  25% { top: 170px; left: 100px; }
+  50% { top: 80px; left: 160px; }
+  75% { top: 40px; left: 80px; }
+}
+
+.drawn-ball-container {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.5s, top 0.5s;
+}
+
+.drawn-ball-container.visible {
+  opacity: 1;
+  top: -50px;
+}
+
+.drawn-ball {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #ffd700, #b8860b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: #1a0a2e;
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.6), 0 4px 15px rgba(0,0,0,0.3);
+  animation: ballPop 0.5s ease-out;
+}
+
+@keyframes ballPop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.drawn-label {
+  font-size: 0.65rem;
+  color: #ffd700;
+  margin-top: 4px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.spin-btn {
+  margin: 20px 0;
+  padding: 16px 50px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-family: 'Poppins', sans-serif;
+  color: #1a0a2e;
+  background: linear-gradient(to bottom, #ffd700, #b8860b);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4), 0 0 40px rgba(255, 215, 0, 0.1);
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.spin-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(255, 215, 0, 0.6), 0 0 60px rgba(255, 215, 0, 0.2);
+}
+
+.spin-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.spin-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.spin-btn::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+  transform: rotate(45deg);
+  animation: btnShine 3s ease-in-out infinite;
+}
+
+@keyframes btnShine {
+  0%, 100% { left: -50%; }
+  50% { left: 150%; }
+}
+
+.card-section {
+  width: 100%;
+  max-width: 420px;
+  margin: 10px 0 30px;
+}
+
+.card-header {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #ffd700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  opacity: 0.8;
+}
+
+.card-number-display {
+  text-align: center;
+  font-size: 1rem;
+  color: #aaa;
+  margin-bottom: 15px;
+}
+
+.card-number-display span {
+  color: #ffd700;
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+.bingo-card {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 20px;
+  background: rgba(255, 215, 0, 0.05);
+  border: 2px solid rgba(255, 215, 0, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.card-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.15);
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #666;
+  transition: all 0.4s;
+}
+
+.card-cell.filled {
+  background: linear-gradient(135deg, #ffd700, #ffaa00);
+  color: #1a0a2e;
+  border-color: #ffd700;
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+  animation: cellFill 0.5s ease-out;
+}
+
+@keyframes cellFill {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.card-cell.empty {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 215, 0, 0.05);
+}
+
+.drawn-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 15px 0;
+  min-height: 40px;
+}
+
+.history-ball {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #ffd700, #b8860b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1a0a2e;
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+  animation: historyPop 0.3s ease-out;
+}
+
+@keyframes historyPop {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+.countdown-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.countdown-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.countdown-content {
+  text-align: center;
+}
+
+.countdown-number {
+  font-size: 8rem;
+  font-weight: 900;
+  background: linear-gradient(to bottom, #ffd700, #ff6600);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: countdownPulse 0.5s ease-out;
+}
+
+@keyframes countdownPulse {
+  0% { transform: scale(2); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.countdown-text {
+  font-size: 1.5rem;
+  color: #ffd700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-top: 10px;
+  animation: textGlow 1s ease-in-out infinite alternate;
+}
+
+@keyframes textGlow {
+  0% { opacity: 0.5; text-shadow: 0 0 10px rgba(255,215,0,0.3); }
+  100% { opacity: 1; text-shadow: 0 0 30px rgba(255,215,0,0.8); }
+}
+
+.confetti-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 200;
+  pointer-events: none;
+  display: none;
+}
+
+.confetti-overlay.active {
+  display: block;
+}
+
+.confetti-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.winner-text {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 201;
+  text-align: center;
+  display: none;
+}
+
+.winner-text.active {
+  display: block;
+  animation: winnerAppear 1s ease-out;
+}
+
+@keyframes winnerAppear {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  60% { transform: translate(-50%, -50%) scale(1.1); }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.winner-text h1 {
+  font-size: 3rem;
+  font-weight: 900;
+  background: linear-gradient(to right, #ffd700, #fff, #ffd700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+  letter-spacing: 3px;
+}
+
+.winner-text p {
+  font-size: 1.2rem;
+  color: #ffd700;
+  margin-top: 10px;
+  letter-spacing: 2px;
+}
+
+.reset-btn {
+  margin-top: 20px;
+  padding: 12px 40px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  color: #1a0a2e;
+  background: linear-gradient(to bottom, #ffd700, #b8860b);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.3s;
+}
+
+.reset-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.5);
+}
+
+.glow-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 215, 0, 0.1);
+  animation: glowPulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes glowPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+  50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.1; }
+}
+
+.spin-count {
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 5px;
+}
+
+.spin-count span {
+  color: #ffd700;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .title { font-size: 2rem; }
+  .globe-wrapper { width: 220px; height: 220px; }
+  .globe { width: 220px; height: 220px; }
+  .bingo-card { gap: 6px; padding: 15px; }
+  .card-cell { font-size: 0.95rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <h1 class="title">Sorte de Ouro</h1>
+  <p class="title-sub">★ Bingo ★</p>
+
+  <div class="drawn-ball-container" id="drawnBallContainer">
+    <div class="drawn-ball" id="drawnBall">--</div>
+    <div class="drawn-label">Bola Sorteada</div>
+  </div>
+
+  <div class="globe-wrapper">
+    <div class="glow-ring"></div>
+    <div class="globe" id="globe"></div>
+  </div>
+
+  <p class="spin-count">Giro: <span id="spinCount">0</span> / 15</p>
+
+  <button class="spin-btn" id="spinBtn" onclick="spinGlobe()">GIRAR</button>
+
+  <div class="card-section">
+    <div class="card-header">Cartela da Sorte</div>
+    <div class="card-number-display">Números: <span id="cardNumsDisplay"></span></div>
+    <div class="bingo-card" id="bingoCard"></div>
+    <div class="drawn-history" id="drawnHistory"></div>
+  </div>
+</div>
+
+<div class="countdown-overlay" id="countdownOverlay">
+  <div class="countdown-content">
+    <div class="countdown-number" id="countdownNumber">5</div>
+    <div class="countdown-text">Venha a Sorte!</div>
+  </div>
+</div>
+
+<div class="confetti-overlay" id="confettiOverlay">
+  <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+</div>
+
+<div class="winner-text" id="winnerText">
+  <h1>Parabéns Vencedor!</h1>
+  <p>★ Você completou a cartela! ★</p>
+  <button class="reset-btn" onclick="resetGame()">Novo Jogo</button>
+</div>
+
+<script>
+const ALL_BALLS = [];
+for (let i = 1; i <= 20; i++) {
+  ALL_BALLS.push(String(i).padStart(2, '0'));
+}
+
+let drawnBalls = [];
+let remainingBalls = [];
+let cardNumbers = [];
+let spinTotal = 0;
+let isSpinning = false;
+let gameOver = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initGame() {
+  drawnBalls = [];
+  remainingBalls = shuffle(ALL_BALLS).slice(0, 15);
+  spinTotal = 0;
+  isSpinning = false;
+  gameOver = false;
+
+  cardNumbers = shuffle(ALL_BALLS).slice(0, 10).sort((a, b) => parseInt(a) - parseInt(b));
+
+  document.getElementById('spinCount').textContent = '0';
+  document.getElementById('drawnBallContainer').classList.remove('visible');
+  document.getElementById('drawnBall').textContent = '--';
+  document.getElementById('drawnHistory').innerHTML = '';
+  document.getElementById('spinBtn').disabled = false;
+  document.getElementById('confettiOverlay').classList.remove('active');
+  document.getElementById('winnerText').classList.remove('active');
+
+  renderCard();
+  renderGlobeBalls();
+  updateCardNumsDisplay();
+}
+
+function updateCardNumsDisplay() {
+  document.getElementById('cardNumsDisplay').textContent = cardNumbers.join(', ');
+}
+
+function renderCard() {
+  const card = document.getElementById('bingoCard');
+  card.innerHTML = '';
+
+  for (let i = 0; i < 10; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'card-cell empty';
+    cell.id = `cell-${cardNumbers[i]}`;
+    cell.textContent = cardNumbers[i];
+    card.appendChild(cell);
+  }
+}
+
+function renderGlobeBalls() {
+  const globe = document.getElementById('globe');
+  globe.innerHTML = '';
+
+  const paths = ['ball-path-1', 'ball-path-2', 'ball-path-3', 'ball-path-4', 'ball-path-5'];
+  const numBalls = Math.min(8, Math.max(3, 10 - Math.floor(spinTotal / 2)));
+
+  for (let i = 0; i < numBalls; i++) {
+    const ball = document.createElement('div');
+    ball.className = `globe-ball ${paths[i % paths.length]}`;
+    const val = ALL_BALLS[Math.floor(Math.random() * ALL_BALLS.length)];
+    ball.textContent = val;
+    ball.style.animationDelay = `${i * 0.5}s`;
+    globe.appendChild(ball);
+  }
+}
+
+function spinGlobe() {
+  if (isSpinning || gameOver || spinTotal >= 15) return;
+  isSpinning = true;
+
+  const globe = document.getElementById('globe');
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = true;
+
+  globe.classList.add('spinning');
+
+  setTimeout(() => {
+    globe.classList.remove('spinning');
+
+    const ball = remainingBalls[spinTotal];
+    drawnBalls.push(ball);
+    spinTotal++;
+
+    document.getElementById('spinCount').textContent = spinTotal;
+
+    const drawnBallEl = document.getElementById('drawnBall');
+    drawnBallEl.textContent = ball;
+    document.getElementById('drawnBallContainer').classList.add('visible');
+
+    addToHistory(ball);
+    markCard(ball);
+    renderGlobeBalls();
+
+    if (spinTotal === 10) {
+      setTimeout(() => startCountdown(), 800);
+    } else {
+      isSpinning = false;
+      if (spinTotal >= 15) {
+        btn.disabled = true;
+        checkWinner();
+      } else {
+        btn.disabled = false;
+      }
+    }
+  }, 700);
+}
+
+function addToHistory(ball) {
+  const container = document.getElementById('drawnHistory');
+  const el = document.createElement('div');
+  el.className = 'history-ball';
+  el.textContent = ball;
+  container.appendChild(el);
+}
+
+function markCard(ball) {
+  const cell = document.getElementById(`cell-${ball}`);
+  if (cell) {
+    cell.classList.remove('empty');
+    cell.classList.add('filled');
+    checkWinner();
+  }
+}
+
+function checkWinner() {
+  const filled = document.querySelectorAll('.card-cell.filled');
+  if (filled.length === 10) {
+    gameOver = true;
+    document.getElementById('spinBtn').disabled = true;
+    setTimeout(() => showConfetti(), 500);
+  }
+}
+
+function startCountdown() {
+  const overlay = document.getElementById('countdownOverlay');
+  overlay.classList.add('active');
+  isSpinning = true;
+
+  let count = 5;
+  const numEl = document.getElementById('countdownNumber');
+  numEl.textContent = count;
+
+  const interval = setInterval(() => {
+    count--;
+    if (count > 0) {
+      numEl.textContent = count;
+      numEl.style.animation = 'none';
+      numEl.offsetHeight;
+      numEl.style.animation = 'countdownPulse 0.5s ease-out';
+    } else {
+      clearInterval(interval);
+      overlay.classList.remove('active');
+      isSpinning = false;
+      const btn = document.getElementById('spinBtn');
+      if (spinTotal < 15) {
+        btn.disabled = false;
+      }
+    }
+  }, 1200);
+}
+
+function showConfetti() {
+  const overlay = document.getElementById('confettiOverlay');
+  overlay.classList.add('active');
+  document.getElementById('winnerText').classList.add('active');
+
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const confettiPieces = [];
+  const colors = ['#ffd700', '#ffaa00', '#fff', '#ff6600', '#ff4444', '#44ff44', '#4444ff', '#ff44ff'];
+
+  for (let i = 0; i < 300; i++) {
+    confettiPieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 12 + 5,
+      h: Math.random() * 8 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      speed: Math.random() * 4 + 2,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.2,
+      drift: (Math.random() - 0.5) * 2,
+      opacity: Math.random() * 0.5 + 0.5
+    });
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (const p of confettiPieces) {
+      p.y += p.speed;
+      p.x += p.drift + Math.sin(p.angle) * 0.5;
+      p.angle += p.spin;
+
+      if (p.y > canvas.height + 20) {
+        p.y = -20;
+        p.x = Math.random() * canvas.width;
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.globalAlpha = p.opacity;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(animateConfetti);
+  }
+
+  animateConfetti();
+}
+
+function resetGame() {
+  initGame();
+}
+
+window.addEventListener('resize', () => {
+  const canvas = document.getElementById('confettiCanvas');
+  if (canvas) {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+});
+
+initGame();
+</script>
+</body>
+</html>
+
